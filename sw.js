@@ -1,7 +1,7 @@
 "use strict";
 // Spencer 早报 Service Worker
 // 规则：只缓存成功响应（response.ok），激活时清理旧版本缓存，避免 404 被缓存、旧缓存永不释放。
-const VERSION = "spencer-daily-v2";
+const VERSION = "spencer-daily-v3";
 const APP_SHELL = [
   ".",
   "index.html",
@@ -48,6 +48,22 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() => caches.match("index.html"))
+    );
+    return;
+  }
+
+  // 早报数据：网络优先，断网用上一期缓存
+  if (new URL(request.url).pathname.endsWith("/data.json")) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => c.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }

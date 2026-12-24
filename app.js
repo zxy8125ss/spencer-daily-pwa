@@ -1,6 +1,6 @@
 "use strict";
 
-const ARTICLES = [
+const DEMO_ARTICLES = [
   { id:"p1", cat:"politics", label:"🏛️ 时政", mins:2,
     title:"三分钟看懂一项政策：先看它改变了谁的成本",
     summary:"演示稿。读时政不用逐字啃文件，先抓三件事：谁受益、谁买单、什么时候生效。",
@@ -39,6 +39,10 @@ const ARTICLES = [
     body:["演示稿正文。","接入真实数据源后，这里会是当天最热的一条体育动态，附来源链接。"] },
 ];
 
+const LABELS = { politics: "🏛️ 时政", ai: "🤖 AI", sports: "🏆 体育" };
+let ARTICLES = DEMO_ARTICLES;
+let edition = null; // { date, updatedAt } from data.json when real data loads
+
 const $ = (s) => document.querySelector(s);
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -63,7 +67,7 @@ function greetingAndDate() {
   const h = now.getHours();
   $("#greeting").textContent = h < 6 ? "夜深了" : h < 12 ? "早上好" : h < 18 ? "下午好" : "晚上好";
   const fmt = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" });
-  $("#dateLine").textContent = fmt.format(now) + " · 每日早报（演示版）";
+  $("#dateLine").textContent = fmt.format(now) + (edition ? ` · 第 ${edition.date} 期` : " · 每日早报（演示版）");
 }
 
 function visibleArticles() {
@@ -86,19 +90,20 @@ function render() {
       </div>
       <h3>${a.title}</h3>
       <p>${a.summary}</p>
-      <div class="card-meta"><span>演示稿 · 约 ${a.mins} 分钟</span><span>${read.has(a.id) ? "已读 ✓" : "未读"}</span></div>
+      <div class="card-meta"><span>${a.source ? a.source + " · " : "演示稿 · "}约 ${a.mins} 分钟</span><span>${read.has(a.id) ? "已读 ✓" : "未读"}</span></div>
       <button class="read-btn" type="button" data-read="${a.id}">读这篇 →</button>
     </article>`).join("");
   $("#empty").hidden = list.length > 0;
   $("#listTitle").textContent = filter === "saved" ? "我的收藏" : "今日精选";
 
-  const pct = Math.round((read.size / ARTICLES.length) * 100);
+  const readCount = ARTICLES.filter((a) => read.has(a.id)).length;
+  const pct = ARTICLES.length ? Math.round((readCount / ARTICLES.length) * 100) : 0;
   $("#progressRing").style.setProperty("--p", pct);
   $("#progressPct").textContent = pct + "%";
   $("#progressText").textContent =
-    read.size === 0 ? "还没开始，点开任意一篇就算读过。" :
-    read.size === ARTICLES.length ? "全部读完，今天的早报搞定 🎉" :
-    `已读 ${read.size} / ${ARTICLES.length} 篇，继续。`;
+    readCount === 0 ? "还没开始，点开任意一篇就算读过。" :
+    readCount === ARTICLES.length ? "全部读完，今天的早报搞定 🎉" :
+    `已读 ${readCount} / ${ARTICLES.length} 篇，继续。`;
 }
 
 function setFilter(f) {
@@ -120,7 +125,9 @@ function openReader(id) {
   const a = ARTICLES.find((x) => x.id === id);
   if (!a) return;
   currentId = id;
-  $("#readerMeta").textContent = `${a.label} · 约 ${a.mins} 分钟 · 演示稿`;
+  $("#readerMeta").textContent = `${a.label} · 约 ${a.mins} 分钟${a.source ? " · 来源 " + a.source : " · 演示稿"}`;
+  const srcLink = $("#readerSource");
+  if (a.url) { srcLink.href = a.url; srcLink.hidden = false; } else { srcLink.hidden = true; }
   $("#readerTitle").textContent = a.title;
   $("#readerBody").innerHTML = a.body.map((p) => `<p>${p}</p>`).join("");
   syncReaderSave();
@@ -188,10 +195,43 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 window.addEventListener("appinstalled", () => toast("安装完成，桌面见 🐑"));
 
+async function loadEdition() {
+  try {
+    const res = await fetch("data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("data.json " + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data.articles) || !data.articles.length) throw new Error("empty edition");
+    edition = { date: data.date, updatedAt: data.updatedAt };
+    ARTICLES = data.articles.map((a, i) => ({
+      ...a,
+      id: `${data.date}-${a.cat}-${i}`,
+      label: LABELS[a.cat] || a.cat,
+    }));
+    store.set("sp-edition", data);
+  } catch {
+    const cached = store.get("sp-edition", null);
+    if (cached && Array.isArray(cached.articles) && cached.articles.length) {
+      edition = { date: cached.date, updatedAt: cached.updatedAt };
+      ARTICLES = cached.articles.map((a, i) => ({
+        ...a,
+        id: `${cached.date}-${a.cat}-${i}`,
+        label: LABELS[a.cat] || a.cat,
+      }));
+    }
+  }
+  const lede = $("#lede");
+  if (lede && edition) {
+    lede.textContent = `时政、AI、体育各三条，全部附来源。每天早上 8 点更新，装到桌面后离线也能看上一期。`;
+  }
+  greetingAndDate();
+  render();
+}
+
 applyTheme(store.get("sp-theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 greetingAndDate();
 updateNet();
 render();
+loadEdition();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () =>

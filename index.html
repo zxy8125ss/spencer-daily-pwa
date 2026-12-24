@@ -35,7 +35,7 @@
       <div class="hero-copy">
         <p id="dateLine" class="eyebrow">正在打开今天的早报…</p>
         <h1><span id="greeting">早上好</span>，Spencer。<br>三分钟，看完今天。</h1>
-        <p class="lede">这是演示版：内容是示例稿，界面、安装、离线、收藏和阅读进度都是真的。装到桌面后，没网也能打开。</p>
+        <p class="lede" id="lede">这是演示版：内容是示例稿，界面、安装、离线、收藏和阅读进度都是真的。装到桌面后，没网也能打开。</p>
         <div class="hero-actions">
           <button class="primary" type="button" data-scroll="#today">开始阅读</button>
           <button class="ghost" type="button" id="howInstallBtn">怎么安装？</button>
@@ -85,7 +85,7 @@
     </section>
   </main>
 
-  <footer>Spencer 早报 · 演示版 · 内容为示例稿，接入真实数据源后即可每天自动更新</footer>
+  <footer>每天早上 8 点更新 · 时政 / AI / 体育 · 每条附来源链接</footer>
 
   <nav class="bottom-nav" aria-label="底部导航">
     <button type="button" class="active" data-nav="all">📰<span>今日</span></button>
@@ -98,6 +98,7 @@
     <p id="readerMeta" class="eyebrow"></p>
     <h2 id="readerTitle"></h2>
     <div id="readerBody"></div>
+    <p><a id="readerSource" href="#" target="_blank" rel="noopener" hidden>查看原文来源 →</a></p>
     <button id="readerSave" class="primary" type="button">⭐ 收藏这篇</button>
   </dialog>
 
