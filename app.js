@@ -158,7 +158,7 @@ async function tryInstall() {
   if (deferredInstall) {
     deferredInstall.prompt();
     const { outcome } = await deferredInstall.userChoice;
-    toast(outcome === "accepted" ? "装好了，去桌面看看 🐑" : "没关系，想装时再点这里");
+    toast(outcome === "accepted" ? "装好了，去桌面看看 🌅" : "没关系，想装时再点这里");
     deferredInstall = null;
     $("#installBtn").hidden = true;
   } else {
@@ -193,7 +193,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
   deferredInstall = e;
   $("#installBtn").hidden = false;
 });
-window.addEventListener("appinstalled", () => toast("安装完成，桌面见 🐑"));
+window.addEventListener("appinstalled", () => toast("安装完成，桌面见 🌅"));
 
 async function loadEdition() {
   try {

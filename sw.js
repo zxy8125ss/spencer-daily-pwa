@@ -1,7 +1,7 @@
 "use strict";
-// Spencer 早报 Service Worker
+// 晨光三分钟 Service Worker
 // 规则：只缓存成功响应（response.ok），激活时清理旧版本缓存，避免 404 被缓存、旧缓存永不释放。
-const VERSION = "spencer-daily-v3";
+const VERSION = "spencer-daily-v4";
 const APP_SHELL = [
   ".",
   "index.html",
