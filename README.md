@@ -15,12 +15,15 @@ localhost 下 Service Worker 和安装提示都能正常工作。
 
 ## 部署到 GitHub Pages（正式安装需要 HTTPS）
 
-仓库已带 `.github/workflows/deploy-pages.yml`：推到 `main` 就自动部署，
-workflow 会自己启用 Pages 并把 `icons/*.png.b64` 还原成 PNG 图标
-（图标以 base64 文本存仓库，是因为推送通道只接受 UTF-8 文本）。
+当前用分支部署：仓库 Settings → Pages → Source 选
+「Deploy from a branch」，Branch 选 `main` / `(root)`，保存后等一两分钟。
 
-部署完成后打开 `https://zxy8125ss.github.io/spencer-daily-pwa/`：
+打开 `https://zxy8125ss.github.io/spencer-daily-pwa/`：
 iPhone 用 Safari 打开 → 分享 →「添加到主屏幕」；Android / Chrome 点页面上的「安装到桌面」。
+
+注：PNG 图标以 `icons/*.png.b64` 文本存仓库（推送通道只接受 UTF-8），
+分支部署时用 `icons/icon.svg`；压缩包里有 `.github/workflows/deploy-pages.yml`，
+在网页上手动建这个文件后可切换为 Actions 部署并自动还原 PNG 图标。
 
 ## 文件说明
 

@@ -1,22 +1,25 @@
 "use strict";
 // Spencer 早报 Service Worker
 // 规则：只缓存成功响应（response.ok），激活时清理旧版本缓存，避免 404 被缓存、旧缓存永不释放。
-const VERSION = "spencer-daily-v1";
+const VERSION = "spencer-daily-v2";
 const APP_SHELL = [
   ".",
   "index.html",
   "styles.css",
   "app.js",
   "manifest.webmanifest",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
-  "icons/icon-maskable-512.png",
+  "icons/icon.svg",
 ];
+// PNG 图标在 workflow 部署时才存在，缓存失败不能拖垮整个 Service Worker
+const OPTIONAL = ["icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(VERSION)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then(async (cache) => {
+        await cache.addAll(APP_SHELL);
+        await Promise.allSettled(OPTIONAL.map((u) => cache.add(u)));
+      })
       .then(() => self.skipWaiting())
   );
 });
