@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff6e8">
+  <meta name="description" content="Spencer 的每日早报 PWA 演示版：时政、AI、体育，可安装、可离线。">
+  <title>Spencer 早报 · PWA 演示</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Spencer 早报">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Spencer 早报首页">
+      <span class="brand-mark" aria-hidden="true">🐑</span>
+      <span><strong>Spencer 早报</strong><small>时政 · AI · 体育</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="netBadge" class="net-badge" role="status">在线</span>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="切换深色模式">🌙</button>
+      <button id="installBtn" class="install-btn" type="button" hidden>安装到桌面</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p id="dateLine" class="eyebrow">正在打开今天的早报…</p>
+        <h1><span id="greeting">早上好</span>，Spencer。<br>三分钟，看完今天。</h1>
+        <p class="lede">这是演示版：内容是示例稿，界面、安装、离线、收藏和阅读进度都是真的。装到桌面后，没网也能打开。</p>
+        <div class="hero-actions">
+          <button class="primary" type="button" data-scroll="#today">开始阅读</button>
+          <button class="ghost" type="button" id="howInstallBtn">怎么安装？</button>
+        </div>
+      </div>
+      <aside class="progress-card" aria-label="今日阅读进度">
+        <div class="ring" id="progressRing" style="--p:0"><strong id="progressPct">0%</strong></div>
+        <div>
+          <h2>今日进度</h2>
+          <p id="progressText">还没开始，点开任意一篇就算读过。</p>
+          <p class="mini">每天 08:00 更新 · 北京时间</p>
+        </div>
+        <div class="sheep" aria-hidden="true">🐑</div>
+      </aside>
+    </section>
+
+    <section id="today" class="section">
+      <div class="section-head">
+        <div><p class="eyebrow">TODAY</p><h2 id="listTitle">今日精选</h2></div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="搜标题或关键词" aria-label="搜索早报"></label>
+      </div>
+
+      <nav class="pills" aria-label="分类筛选">
+        <button class="pill active" type="button" data-filter="all">全部</button>
+        <button class="pill" type="button" data-filter="politics">🏛️ 时政</button>
+        <button class="pill" type="button" data-filter="ai">🤖 AI</button>
+        <button class="pill" type="button" data-filter="sports">🏆 体育</button>
+        <button class="pill" type="button" data-filter="saved">⭐ 我的收藏</button>
+      </nav>
+
+      <div id="cards" class="cards" aria-live="polite"></div>
+      <div id="empty" class="empty" hidden>
+        <div aria-hidden="true">🐑</div>
+        <h3>这里空空的</h3>
+        <p>换个关键词，或者先收藏几篇再回来看。</p>
+      </div>
+    </section>
+
+    <section class="section features">
+      <div class="section-head"><div><p class="eyebrow">PWA</p><h2>这个演示版能做什么</h2></div></div>
+      <div class="feature-grid">
+        <article><span>📲</span><h3>可安装</h3><p>有 manifest 和图标，部署到 HTTPS 后可加到手机桌面，像原生 App 一样打开。</p></article>
+        <article><span>📴</span><h3>可离线</h3><p>Service Worker 缓存应用外壳，断网也能打开；只缓存成功响应，并自动清理旧缓存。</p></article>
+        <article><span>⭐</span><h3>记得住你</h3><p>收藏、已读和深色模式存在本机，关掉再打开还在。</p></article>
+        <article><span>🌙</span><h3>深色模式</h3><p>右上角一键切换，晚上看也不刺眼。</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>Spencer 早报 · 演示版 · 内容为示例稿，接入真实数据源后即可每天自动更新</footer>
+
+  <nav class="bottom-nav" aria-label="底部导航">
+    <button type="button" class="active" data-nav="all">📰<span>今日</span></button>
+    <button type="button" data-nav="saved">⭐<span>收藏</span></button>
+    <button type="button" id="bottomInstall">📲<span>安装</span></button>
+  </nav>
+
+  <dialog id="reader" class="reader">
+    <button class="reader-close" type="button" aria-label="关闭">×</button>
+    <p id="readerMeta" class="eyebrow"></p>
+    <h2 id="readerTitle"></h2>
+    <div id="readerBody"></div>
+    <button id="readerSave" class="primary" type="button">⭐ 收藏这篇</button>
+  </dialog>
+
+  <dialog id="installHelp" class="reader">
+    <button class="reader-close" type="button" aria-label="关闭">×</button>
+    <p class="eyebrow">INSTALL</p>
+    <h2>把早报装到桌面</h2>
+    <div>
+      <p><strong>iPhone / iPad：</strong>用 Safari 打开部署后的网址 → 点分享按钮 →「添加到主屏幕」。</p>
+      <p><strong>Android / Chrome：</strong>打开网址后点页面上的「安装到桌面」，或浏览器菜单里的「安装应用」。</p>
+      <p>注意：PWA 安装需要 HTTPS（或本机 localhost）。直接打开本地文件可以预览界面，但不能正式安装；把这个文件夹部署到 GitHub Pages 就行，README 里写了步骤。</p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
